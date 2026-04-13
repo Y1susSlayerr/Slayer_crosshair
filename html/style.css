@@ -1,6 +1,9 @@
 :root {
-    --size: 24px;
     --color: rgba(255, 255, 255, 0.9);
+    --line-length: 10px;
+    --line-thickness: 2px;
+    --line-gap: 4px;
+    --dot-size: 3px;
 }
 
 * {
@@ -18,180 +21,80 @@ html, body {
     background: transparent;
 }
 
-body {
-    position: relative;
-}
-
-#crosshair {
+#crosshair,
+.menu-preview {
     position: fixed;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    width: var(--size);
-    height: var(--size);
-    z-index: 10;
+    width: calc((var(--line-length) + var(--line-gap) + var(--line-thickness)) * 2 + var(--dot-size));
+    height: calc((var(--line-length) + var(--line-gap) + var(--line-thickness)) * 2 + var(--dot-size));
     pointer-events: none;
+}
+
+#crosshair {
+    z-index: 10;
 }
 
 #crosshair.hidden {
     display: none;
 }
 
-#crosshair .ch,
-.menu-preview .ch,
-.style-preview .ch {
+.crosshair-shape .arm,
+.crosshair-shape .center-dot {
     display: none;
     position: absolute;
-    inset: 0;
+    background: var(--color);
+    border-radius: 8px;
 }
 
-#crosshair.style-dot .dot,
-#crosshair.style-cross .cross,
-#crosshair.style-circle .circle,
-#crosshair.style-chevron .chevron,
-#crosshair.style-tactical .tactical,
-#crosshair.style-hollowdot .hollowdot,
-.menu-preview.style-dot .dot,
-.menu-preview.style-cross .cross,
-.menu-preview.style-circle .circle,
-.menu-preview.style-chevron .chevron,
-.menu-preview.style-tactical .tactical,
-.menu-preview.style-hollowdot .hollowdot,
-.style-preview.style-dot .dot,
-.style-preview.style-cross .cross,
-.style-preview.style-circle .circle,
-.style-preview.style-chevron .chevron,
-.style-preview.style-tactical .tactical,
-.style-preview.style-hollowdot .hollowdot {
+.crosshair-shape.show-cross .arm {
     display: block;
 }
 
-.dot::before {
-    content: '';
-    position: absolute;
-    width: calc(var(--size) * 0.20);
-    height: calc(var(--size) * 0.20);
-    border-radius: 50%;
-    background: var(--color);
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+.crosshair-shape.show-dot .center-dot {
+    display: block;
 }
 
-.cross .line {
-    position: absolute;
-    background: var(--color);
-    border-radius: 10px;
-}
-
-.cross .vertical {
-    width: 2px;
-    height: 100%;
+.crosshair-shape .top,
+.crosshair-shape .bottom {
+    width: var(--line-thickness);
+    height: var(--line-length);
     left: 50%;
-    top: 0;
     transform: translateX(-50%);
 }
 
-.cross .horizontal {
-    height: 2px;
-    width: 100%;
-    left: 0;
+.crosshair-shape .left,
+.crosshair-shape .right {
+    width: var(--line-length);
+    height: var(--line-thickness);
     top: 50%;
     transform: translateY(-50%);
 }
 
-.circle {
-    border: 2px solid var(--color);
-    border-radius: 50%;
+.crosshair-shape .top {
+    bottom: calc(50% + var(--line-gap));
 }
 
-.chevron .arm {
-    position: absolute;
-    width: 2px;
-    height: 60%;
-    background: var(--color);
-    left: 50%;
-    bottom: 18%;
-    transform-origin: bottom center;
-    border-radius: 10px;
+.crosshair-shape .bottom {
+    top: calc(50% + var(--line-gap));
 }
 
-.chevron .left {
-    transform: translateX(-50%) rotate(45deg);
+.crosshair-shape .left {
+    right: calc(50% + var(--line-gap));
 }
 
-.chevron .right {
-    transform: translateX(-50%) rotate(-45deg);
+.crosshair-shape .right {
+    left: calc(50% + var(--line-gap));
 }
 
-.tactical .seg,
-.tactical .core {
-    position: absolute;
-    background: var(--color);
-    border-radius: 10px;
-}
-
-.tactical .top {
-    width: 2px;
-    height: 28%;
-    left: 50%;
-    top: 0;
-    transform: translateX(-50%);
-}
-
-.tactical .right {
-    width: 28%;
-    height: 2px;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.tactical .bottom {
-    width: 2px;
-    height: 28%;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%);
-}
-
-.tactical .left {
-    width: 28%;
-    height: 2px;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.tactical .core {
-    width: calc(var(--size) * 0.12);
-    height: calc(var(--size) * 0.12);
+.crosshair-shape .center-dot {
+    width: var(--dot-size);
+    height: var(--dot-size);
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
     border-radius: 50%;
-}
-
-.hollowdot .ring {
-    position: absolute;
-    width: 56%;
-    height: 56%;
-    border: 2px solid var(--color);
-    border-radius: 50%;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.hollowdot .core {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: var(--color);
-    border-radius: 50%;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
 }
 
 #menu {
@@ -244,7 +147,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 68px;
+    height: 120px;
     margin-bottom: 18px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.04);
@@ -261,68 +164,10 @@ body {
 
 .menu-preview {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: var(--size);
-    height: var(--size);
-    pointer-events: none;
-    --size: 24px;
-    --color: rgba(255, 255, 255, 0.9);
 }
 
 .section {
     margin-bottom: 18px;
-}
-
-.section h2 {
-    margin: 0 0 12px 0;
-    font-size: 16px;
-}
-
-.style-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.style-card {
-    padding: 14px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.style-card:hover {
-    background: rgba(255, 255, 255, 0.07);
-}
-
-.style-card.active {
-    border-color: rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.09);
-}
-
-.style-card .title {
-    font-size: 14px;
-    margin-top: 10px;
-    font-weight: bold;
-}
-
-.style-card .subtitle {
-    font-size: 12px;
-    margin-top: 4px;
-    color: rgba(255, 255, 255, 0.65);
-}
-
-.style-preview {
-    position: relative;
-    width: 44px;
-    height: 44px;
-    margin: 0 auto;
-    --size: 32px;
-    --color: rgba(255, 255, 255, 0.95);
 }
 
 .controls-grid {
@@ -417,10 +262,6 @@ body {
 }
 
 @media (max-width: 700px) {
-    .style-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .controls-grid {
         grid-template-columns: 1fr;
     }
