@@ -35,6 +35,16 @@ const styleDescriptions = {
     hollowdot: 'Punto hueco'
 };
 
+const validStyleIds = new Set(Object.keys(styleDescriptions));
+
+function normalizeStyle(styleId) {
+    return validStyleIds.has(styleId) ? styleId : 'dot';
+}
+
+function normalizeColor(hex) {
+    return /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex.toUpperCase() : '#FFFFFF';
+}
+
 function buildCrosshairMarkup() {
     return `
         <div class="ch dot"></div>
@@ -67,7 +77,7 @@ function buildCrosshairMarkup() {
 }
 
 function hexToRgba(hex, alpha) {
-    const clean = hex.replace('#', '');
+    const clean = normalizeColor(hex).replace('#', '');
     const bigint = parseInt(clean, 16);
 
     const r = (bigint >> 16) & 255;
@@ -78,11 +88,16 @@ function hexToRgba(hex, alpha) {
 }
 
 function applyCrosshair(settings) {
-    crosshair.className = '';
-    crosshair.classList.add(`style-${settings.style}`);
+    const style = normalizeStyle(settings.style);
+    const clampedSize = Math.min(50, Math.max(14, Number(settings.size) || 24));
+    const clampedOpacity = Math.min(100, Math.max(20, Number(settings.opacity) || 90));
+    const color = normalizeColor(settings.color);
 
-    crosshair.style.setProperty('--size', `${settings.size}px`);
-    crosshair.style.setProperty('--color', hexToRgba(settings.color, settings.opacity / 100));
+    crosshair.className = '';
+    crosshair.classList.add(`style-${style}`);
+
+    crosshair.style.setProperty('--size', `${clampedSize}px`);
+    crosshair.style.setProperty('--color', hexToRgba(color, clampedOpacity / 100));
 }
 
 function syncInputs() {
@@ -105,7 +120,11 @@ function syncInputs() {
 function buildStyleGrid(styles) {
     styleGrid.innerHTML = '';
 
-    styles.forEach(style => {
+    const normalizedStyles = Array.isArray(styles)
+        ? styles
+        : Object.values(styles || {});
+
+    normalizedStyles.forEach(style => {
         const card = document.createElement('div');
         card.className = 'style-card';
         card.dataset.style = style.id;
