@@ -131,7 +131,7 @@ CreateThread(function()
         local visible = false
 
         if menuOpen then
-            visible = true
+            visible = false
         elseif currentSettings.enabled then
             visible = true
 

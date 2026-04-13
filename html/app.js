@@ -4,6 +4,7 @@ const resourceName = typeof GetParentResourceName === 'function'
 
 const menu = document.getElementById('menu');
 const crosshair = document.getElementById('crosshair');
+const menuPreview = document.getElementById('menuPreview');
 const styleGrid = document.getElementById('styleGrid');
 
 const sizeRange = document.getElementById('sizeRange');
@@ -95,9 +96,13 @@ function applyCrosshair(settings) {
 
     crosshair.className = '';
     crosshair.classList.add(`style-${style}`);
+    menuPreview.className = 'menu-preview';
+    menuPreview.classList.add(`style-${style}`);
 
     crosshair.style.setProperty('--size', `${clampedSize}px`);
     crosshair.style.setProperty('--color', hexToRgba(color, clampedOpacity / 100));
+    menuPreview.style.setProperty('--size', `${clampedSize}px`);
+    menuPreview.style.setProperty('--color', hexToRgba(color, clampedOpacity / 100));
 }
 
 function syncInputs() {
@@ -164,6 +169,7 @@ function closeMenu() {
 }
 
 crosshair.innerHTML = buildCrosshairMarkup();
+menuPreview.innerHTML = buildCrosshairMarkup();
 applyCrosshair(currentSettings);
 
 sizeRange.addEventListener('input', () => {
