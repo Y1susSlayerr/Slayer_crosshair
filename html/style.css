@@ -37,18 +37,25 @@ body {
     display: none;
 }
 
-#crosshair .ch {
+#crosshair .ch,
+.style-preview .ch {
     display: none;
     position: absolute;
     inset: 0;
 }
 
-.style-dot .dot,
-.style-cross .cross,
-.style-circle .circle,
-.style-chevron .chevron,
-.style-tactical .tactical,
-.style-hollowdot .hollowdot {
+#crosshair.style-dot .dot,
+#crosshair.style-cross .cross,
+#crosshair.style-circle .circle,
+#crosshair.style-chevron .chevron,
+#crosshair.style-tactical .tactical,
+#crosshair.style-hollowdot .hollowdot,
+.style-preview.style-dot .dot,
+.style-preview.style-cross .cross,
+.style-preview.style-circle .circle,
+.style-preview.style-chevron .chevron,
+.style-preview.style-tactical .tactical,
+.style-preview.style-hollowdot .hollowdot {
     display: block;
 }
 
@@ -290,12 +297,6 @@ body {
     margin: 0 auto;
     --size: 32px;
     --color: rgba(255, 255, 255, 0.95);
-}
-
-.style-preview .ch {
-    display: none;
-    position: absolute;
-    inset: 0;
 }
 
 .controls-grid {
