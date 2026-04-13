@@ -156,7 +156,7 @@ html, body {
     font-size: 13px;
 }
 
-.preview-box span {
+.preview-box .preview-title {
     position: absolute;
     left: 12px;
     top: 10px;
