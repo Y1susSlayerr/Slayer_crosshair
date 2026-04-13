@@ -6,6 +6,11 @@ local KVP_KEY = RESOURCE_NAME .. '_settings'
 local menuOpen = false
 local currentSettings = {}
 
+local validStyles = {}
+for _, style in ipairs(Config.Styles) do
+    validStyles[style.id] = true
+end
+
 local function copyTable(tbl)
     local newTbl = {}
     for k, v in pairs(tbl) do
@@ -27,10 +32,21 @@ local function normalizeSettings(data)
 
     if type(data) == 'table' then
         normalized.enabled = data.enabled ~= false
-        normalized.style = data.style or Config.Default.style
-        normalized.size = tonumber(data.size) or Config.Default.size
-        normalized.opacity = tonumber(data.opacity) or Config.Default.opacity
-        normalized.color = data.color or Config.Default.color
+
+        local parsedStyle = type(data.style) == 'string' and data.style or Config.Default.style
+        normalized.style = validStyles[parsedStyle] and parsedStyle or Config.Default.style
+
+        local parsedSize = tonumber(data.size) or Config.Default.size
+        normalized.size = math.floor(math.max(14, math.min(50, parsedSize)))
+
+        local parsedOpacity = tonumber(data.opacity) or Config.Default.opacity
+        normalized.opacity = math.floor(math.max(20, math.min(100, parsedOpacity)))
+
+        local parsedColor = type(data.color) == 'string' and data.color or Config.Default.color
+        if not parsedColor:match('^#%x%x%x%x%x%x$') then
+            parsedColor = Config.Default.color
+        end
+        normalized.color = parsedColor
     end
 
     return normalized
@@ -114,7 +130,9 @@ CreateThread(function()
         local hasWeapon = weapon ~= `WEAPON_UNARMED`
         local visible = false
 
-        if currentSettings.enabled then
+        if menuOpen then
+            visible = true
+        elseif currentSettings.enabled then
             visible = true
 
             if Config.OnlyWhenArmed then
@@ -135,10 +153,6 @@ CreateThread(function()
 
             if Config.HideOnPause and IsPauseMenuActive() then
                 visible = false
-            end
-
-            if menuOpen then
-                visible = true
             end
         end
 
