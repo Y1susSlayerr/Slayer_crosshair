@@ -4,7 +4,7 @@ Config.Command = 'mira'
 Config.ResetCommand = 'mirareset'
 
 Config.OnlyWhenArmed = true
-Config.OnlyWhenAiming = false
+Config.OnlyWhenAiming = true
 Config.HideInVehicle = false
 Config.HideOnPause = true
 

@@ -38,6 +38,7 @@ body {
 }
 
 #crosshair .ch,
+.menu-preview .ch,
 .style-preview .ch {
     display: none;
     position: absolute;
@@ -50,6 +51,12 @@ body {
 #crosshair.style-chevron .chevron,
 #crosshair.style-tactical .tactical,
 #crosshair.style-hollowdot .hollowdot,
+.menu-preview.style-dot .dot,
+.menu-preview.style-cross .cross,
+.menu-preview.style-circle .circle,
+.menu-preview.style-chevron .chevron,
+.menu-preview.style-tactical .tactical,
+.menu-preview.style-hollowdot .hollowdot,
 .style-preview.style-dot .dot,
 .style-preview.style-cross .cross,
 .style-preview.style-circle .circle,
@@ -233,6 +240,7 @@ body {
 }
 
 .preview-box {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -243,6 +251,24 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.65);
     font-size: 13px;
+}
+
+.preview-box span {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+}
+
+.menu-preview {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: var(--size);
+    height: var(--size);
+    pointer-events: none;
+    --size: 24px;
+    --color: rgba(255, 255, 255, 0.9);
 }
 
 .section {
