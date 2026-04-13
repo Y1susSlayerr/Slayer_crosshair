@@ -6,11 +6,6 @@ local KVP_KEY = RESOURCE_NAME .. '_settings'
 local menuOpen = false
 local currentSettings = {}
 
-local validStyles = {}
-for _, style in ipairs(Config.Styles) do
-    validStyles[style.id] = true
-end
-
 local function copyTable(tbl)
     local newTbl = {}
     for k, v in pairs(tbl) do
@@ -33,14 +28,23 @@ local function normalizeSettings(data)
     if type(data) == 'table' then
         normalized.enabled = data.enabled ~= false
 
-        local parsedStyle = type(data.style) == 'string' and data.style or Config.Default.style
-        normalized.style = validStyles[parsedStyle] and parsedStyle or Config.Default.style
-
-        local parsedSize = tonumber(data.size) or Config.Default.size
-        normalized.size = math.floor(math.max(14, math.min(50, parsedSize)))
+        normalized.showCross = data.showCross ~= false
+        normalized.showDot = data.showDot ~= false
 
         local parsedOpacity = tonumber(data.opacity) or Config.Default.opacity
         normalized.opacity = math.floor(math.max(20, math.min(100, parsedOpacity)))
+
+        local parsedLineLength = tonumber(data.lineLength) or Config.Default.lineLength
+        normalized.lineLength = math.floor(math.max(2, math.min(28, parsedLineLength)))
+
+        local parsedLineThickness = tonumber(data.lineThickness) or Config.Default.lineThickness
+        normalized.lineThickness = math.floor(math.max(1, math.min(8, parsedLineThickness)))
+
+        local parsedLineGap = tonumber(data.lineGap) or Config.Default.lineGap
+        normalized.lineGap = math.floor(math.max(0, math.min(20, parsedLineGap)))
+
+        local parsedDotSize = tonumber(data.dotSize) or Config.Default.dotSize
+        normalized.dotSize = math.floor(math.max(1, math.min(12, parsedDotSize)))
 
         local parsedColor = type(data.color) == 'string' and data.color or Config.Default.color
         if not parsedColor:match('^#%x%x%x%x%x%x$') then
@@ -80,8 +84,7 @@ local function openMenu()
 
     SendNUIMessage({
         action = 'openMenu',
-        settings = currentSettings,
-        styles = Config.Styles
+        settings = currentSettings
     })
 end
 

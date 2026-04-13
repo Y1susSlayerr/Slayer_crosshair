@@ -7,39 +7,85 @@
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <div id="crosshair"></div>
+    <div id="crosshair" class="crosshair-shape">
+        <span class="arm top"></span>
+        <span class="arm right"></span>
+        <span class="arm bottom"></span>
+        <span class="arm left"></span>
+        <span class="center-dot"></span>
+    </div>
 
     <div id="menu">
         <div class="panel">
             <div class="panel-header">
                 <div>
-                    <h1>Selector de mira</h1>
-                    <p>Escoge el estilo, color, tamano y opacidad.</p>
+                    <h1>Configurador de mira</h1>
+                    <p>Personaliza cada detalle al estilo Counter-Strike.</p>
                 </div>
                 <button id="closeBtn" class="ghost-btn">X</button>
             </div>
 
             <div class="preview-box">
                 <span>Vista previa centrada</span>
-                <div id="menuPreview" class="menu-preview"></div>
-            </div>
-
-            <div class="section">
-                <h2>Tipos de mira</h2>
-                <div id="styleGrid" class="style-grid"></div>
+                <div id="menuPreview" class="menu-preview crosshair-shape">
+                    <span class="arm top"></span>
+                    <span class="arm right"></span>
+                    <span class="arm bottom"></span>
+                    <span class="arm left"></span>
+                    <span class="center-dot"></span>
+                </div>
             </div>
 
             <div class="section controls-grid">
-                <div class="control-box">
-                    <label for="sizeRange">Tamano</label>
-                    <input type="range" id="sizeRange" min="14" max="50" value="24" />
-                    <span id="sizeValue">24</span>
+                <div class="control-box checkbox-box">
+                    <label class="switch-row">
+                        <span>Mira activada</span>
+                        <input type="checkbox" id="enabledToggle" checked />
+                    </label>
+                </div>
+
+                <div class="control-box checkbox-box">
+                    <label class="switch-row">
+                        <span>Cruz</span>
+                        <input type="checkbox" id="crossToggle" checked />
+                    </label>
+                </div>
+
+                <div class="control-box checkbox-box">
+                    <label class="switch-row">
+                        <span>Punto central</span>
+                        <input type="checkbox" id="dotToggle" checked />
+                    </label>
                 </div>
 
                 <div class="control-box">
                     <label for="opacityRange">Opacidad</label>
                     <input type="range" id="opacityRange" min="20" max="100" value="90" />
                     <span id="opacityValue">90%</span>
+                </div>
+
+                <div class="control-box">
+                    <label for="lineLengthRange">Largo lineas</label>
+                    <input type="range" id="lineLengthRange" min="2" max="28" value="10" />
+                    <span id="lineLengthValue">10</span>
+                </div>
+
+                <div class="control-box">
+                    <label for="lineThicknessRange">Espesor lineas</label>
+                    <input type="range" id="lineThicknessRange" min="1" max="8" value="2" />
+                    <span id="lineThicknessValue">2</span>
+                </div>
+
+                <div class="control-box">
+                    <label for="lineGapRange">Separacion centro</label>
+                    <input type="range" id="lineGapRange" min="0" max="20" value="4" />
+                    <span id="lineGapValue">4</span>
+                </div>
+
+                <div class="control-box">
+                    <label for="dotSizeRange">Tamano punto</label>
+                    <input type="range" id="dotSizeRange" min="1" max="12" value="3" />
+                    <span id="dotSizeValue">3</span>
                 </div>
 
                 <div class="control-box">
@@ -52,13 +98,6 @@
                         <button class="color-btn" data-color="#FFD166" style="background:#FFD166;"></button>
                         <button class="color-btn" data-color="#C084FC" style="background:#C084FC;"></button>
                     </div>
-                </div>
-
-                <div class="control-box checkbox-box">
-                    <label class="switch-row">
-                        <span>Activada</span>
-                        <input type="checkbox" id="enabledToggle" checked />
-                    </label>
                 </div>
             </div>
 

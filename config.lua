@@ -10,17 +10,12 @@ Config.HideOnPause = true
 
 Config.Default = {
     enabled = true,
-    style = 'dot',
-    size = 24,
+    showCross = true,
+    showDot = true,
     opacity = 90,
+    lineLength = 10,
+    lineThickness = 2,
+    lineGap = 4,
+    dotSize = 3,
     color = '#FFFFFF'
-}
-
-Config.Styles = {
-    { id = 'dot', label = 'Punto' },
-    { id = 'cross', label = 'Cruz' },
-    { id = 'circle', label = 'Circulo' },
-    { id = 'chevron', label = 'Chevron' },
-    { id = 'tactical', label = 'Tactica' },
-    { id = 'hollowdot', label = 'Punto hueco' }
 }

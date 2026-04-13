@@ -5,13 +5,22 @@ const resourceName = typeof GetParentResourceName === 'function'
 const menu = document.getElementById('menu');
 const crosshair = document.getElementById('crosshair');
 const menuPreview = document.getElementById('menuPreview');
-const styleGrid = document.getElementById('styleGrid');
 
-const sizeRange = document.getElementById('sizeRange');
-const opacityRange = document.getElementById('opacityRange');
-const sizeValue = document.getElementById('sizeValue');
-const opacityValue = document.getElementById('opacityValue');
 const enabledToggle = document.getElementById('enabledToggle');
+const crossToggle = document.getElementById('crossToggle');
+const dotToggle = document.getElementById('dotToggle');
+
+const opacityRange = document.getElementById('opacityRange');
+const lineLengthRange = document.getElementById('lineLengthRange');
+const lineThicknessRange = document.getElementById('lineThicknessRange');
+const lineGapRange = document.getElementById('lineGapRange');
+const dotSizeRange = document.getElementById('dotSizeRange');
+
+const opacityValue = document.getElementById('opacityValue');
+const lineLengthValue = document.getElementById('lineLengthValue');
+const lineThicknessValue = document.getElementById('lineThicknessValue');
+const lineGapValue = document.getElementById('lineGapValue');
+const dotSizeValue = document.getElementById('dotSizeValue');
 
 const closeBtn = document.getElementById('closeBtn');
 const cancelBtn = document.getElementById('cancelBtn');
@@ -19,62 +28,43 @@ const saveBtn = document.getElementById('saveBtn');
 
 let currentSettings = {
     enabled: true,
-    style: 'dot',
-    size: 24,
+    showCross: true,
+    showDot: true,
     opacity: 90,
+    lineLength: 10,
+    lineThickness: 2,
+    lineGap: 4,
+    dotSize: 3,
     color: '#FFFFFF'
 };
 
 let workingSettings = { ...currentSettings };
 
-const styleDescriptions = {
-    dot: 'Punto simple',
-    cross: 'Cruz clasica',
-    circle: 'Anillo',
-    chevron: 'Forma en V',
-    tactical: 'Segmentada',
-    hollowdot: 'Punto hueco'
-};
-
-const validStyleIds = new Set(Object.keys(styleDescriptions));
-
-function normalizeStyle(styleId) {
-    return validStyleIds.has(styleId) ? styleId : 'dot';
-}
-
 function normalizeColor(hex) {
     return /^#[0-9A-Fa-f]{6}$/.test(hex) ? hex.toUpperCase() : '#FFFFFF';
 }
 
-function buildCrosshairMarkup() {
-    return `
-        <div class="ch dot"></div>
+function clamp(value, min, max, fallback) {
+    const parsed = Number(value);
+    if (Number.isNaN(parsed)) {
+        return fallback;
+    }
 
-        <div class="ch cross">
-            <span class="line vertical"></span>
-            <span class="line horizontal"></span>
-        </div>
+    return Math.min(max, Math.max(min, parsed));
+}
 
-        <div class="ch circle"></div>
-
-        <div class="ch chevron">
-            <span class="arm left"></span>
-            <span class="arm right"></span>
-        </div>
-
-        <div class="ch tactical">
-            <span class="seg top"></span>
-            <span class="seg right"></span>
-            <span class="seg bottom"></span>
-            <span class="seg left"></span>
-            <span class="core"></span>
-        </div>
-
-        <div class="ch hollowdot">
-            <span class="ring"></span>
-            <span class="core"></span>
-        </div>
-    `;
+function normalizeSettings(settings) {
+    return {
+        enabled: settings.enabled !== false,
+        showCross: settings.showCross !== false,
+        showDot: settings.showDot !== false,
+        opacity: clamp(settings.opacity, 20, 100, 90),
+        lineLength: clamp(settings.lineLength, 2, 28, 10),
+        lineThickness: clamp(settings.lineThickness, 1, 8, 2),
+        lineGap: clamp(settings.lineGap, 0, 20, 4),
+        dotSize: clamp(settings.dotSize, 1, 12, 3),
+        color: normalizeColor(settings.color)
+    };
 }
 
 function hexToRgba(hex, alpha) {
@@ -89,69 +79,41 @@ function hexToRgba(hex, alpha) {
 }
 
 function applyCrosshair(settings) {
-    const style = normalizeStyle(settings.style);
-    const clampedSize = Math.min(50, Math.max(14, Number(settings.size) || 24));
-    const clampedOpacity = Math.min(100, Math.max(20, Number(settings.opacity) || 90));
-    const color = normalizeColor(settings.color);
+    const normalized = normalizeSettings(settings);
+    const color = hexToRgba(normalized.color, normalized.opacity / 100);
 
-    crosshair.className = '';
-    crosshair.classList.add(`style-${style}`);
-    menuPreview.className = 'menu-preview';
-    menuPreview.classList.add(`style-${style}`);
+    [crosshair, menuPreview].forEach(target => {
+        target.style.setProperty('--color', color);
+        target.style.setProperty('--line-length', `${normalized.lineLength}px`);
+        target.style.setProperty('--line-thickness', `${normalized.lineThickness}px`);
+        target.style.setProperty('--line-gap', `${normalized.lineGap}px`);
+        target.style.setProperty('--dot-size', `${normalized.dotSize}px`);
 
-    crosshair.style.setProperty('--size', `${clampedSize}px`);
-    crosshair.style.setProperty('--color', hexToRgba(color, clampedOpacity / 100));
-    menuPreview.style.setProperty('--size', `${clampedSize}px`);
-    menuPreview.style.setProperty('--color', hexToRgba(color, clampedOpacity / 100));
+        target.classList.toggle('show-cross', normalized.showCross);
+        target.classList.toggle('show-dot', normalized.showDot);
+    });
 }
 
 function syncInputs() {
-    sizeRange.value = workingSettings.size;
-    opacityRange.value = workingSettings.opacity;
     enabledToggle.checked = workingSettings.enabled;
+    crossToggle.checked = workingSettings.showCross;
+    dotToggle.checked = workingSettings.showDot;
 
-    sizeValue.textContent = `${workingSettings.size}`;
+    opacityRange.value = workingSettings.opacity;
+    lineLengthRange.value = workingSettings.lineLength;
+    lineThicknessRange.value = workingSettings.lineThickness;
+    lineGapRange.value = workingSettings.lineGap;
+    dotSizeRange.value = workingSettings.dotSize;
+
     opacityValue.textContent = `${workingSettings.opacity}%`;
+    lineLengthValue.textContent = `${workingSettings.lineLength}`;
+    lineThicknessValue.textContent = `${workingSettings.lineThickness}`;
+    lineGapValue.textContent = `${workingSettings.lineGap}`;
+    dotSizeValue.textContent = `${workingSettings.dotSize}`;
 
     document.querySelectorAll('.color-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.color === workingSettings.color);
     });
-
-    document.querySelectorAll('.style-card').forEach(card => {
-        card.classList.toggle('active', card.dataset.style === workingSettings.style);
-    });
-}
-
-function buildStyleGrid(styles) {
-    styleGrid.innerHTML = '';
-
-    const normalizedStyles = Array.isArray(styles)
-        ? styles
-        : Object.values(styles || {});
-
-    normalizedStyles.forEach(style => {
-        const card = document.createElement('div');
-        card.className = 'style-card';
-        card.dataset.style = style.id;
-
-        card.innerHTML = `
-            <div class="style-preview style-${style.id}">
-                ${buildCrosshairMarkup()}
-            </div>
-            <div class="title">${style.label}</div>
-            <div class="subtitle">${styleDescriptions[style.id] || 'Mira personalizada'}</div>
-        `;
-
-        card.addEventListener('click', () => {
-            workingSettings.style = style.id;
-            applyCrosshair(workingSettings);
-            syncInputs();
-        });
-
-        styleGrid.appendChild(card);
-    });
-
-    syncInputs();
 }
 
 async function postNui(eventName, data = {}) {
@@ -168,13 +130,19 @@ function closeMenu() {
     menu.classList.remove('show');
 }
 
-crosshair.innerHTML = buildCrosshairMarkup();
-menuPreview.innerHTML = buildCrosshairMarkup();
 applyCrosshair(currentSettings);
 
-sizeRange.addEventListener('input', () => {
-    workingSettings.size = Number(sizeRange.value);
-    sizeValue.textContent = `${workingSettings.size}`;
+enabledToggle.addEventListener('change', () => {
+    workingSettings.enabled = enabledToggle.checked;
+});
+
+crossToggle.addEventListener('change', () => {
+    workingSettings.showCross = crossToggle.checked;
+    applyCrosshair(workingSettings);
+});
+
+dotToggle.addEventListener('change', () => {
+    workingSettings.showDot = dotToggle.checked;
     applyCrosshair(workingSettings);
 });
 
@@ -184,8 +152,28 @@ opacityRange.addEventListener('input', () => {
     applyCrosshair(workingSettings);
 });
 
-enabledToggle.addEventListener('change', () => {
-    workingSettings.enabled = enabledToggle.checked;
+lineLengthRange.addEventListener('input', () => {
+    workingSettings.lineLength = Number(lineLengthRange.value);
+    lineLengthValue.textContent = `${workingSettings.lineLength}`;
+    applyCrosshair(workingSettings);
+});
+
+lineThicknessRange.addEventListener('input', () => {
+    workingSettings.lineThickness = Number(lineThicknessRange.value);
+    lineThicknessValue.textContent = `${workingSettings.lineThickness}`;
+    applyCrosshair(workingSettings);
+});
+
+lineGapRange.addEventListener('input', () => {
+    workingSettings.lineGap = Number(lineGapRange.value);
+    lineGapValue.textContent = `${workingSettings.lineGap}`;
+    applyCrosshair(workingSettings);
+});
+
+dotSizeRange.addEventListener('input', () => {
+    workingSettings.dotSize = Number(dotSizeRange.value);
+    dotSizeValue.textContent = `${workingSettings.dotSize}`;
+    applyCrosshair(workingSettings);
 });
 
 document.querySelectorAll('.color-btn').forEach(btn => {
@@ -197,19 +185,21 @@ document.querySelectorAll('.color-btn').forEach(btn => {
 });
 
 closeBtn.addEventListener('click', async () => {
+    workingSettings = { ...currentSettings };
     applyCrosshair(currentSettings);
     closeMenu();
     await postNui('closeMenu');
 });
 
 cancelBtn.addEventListener('click', async () => {
+    workingSettings = { ...currentSettings };
     applyCrosshair(currentSettings);
     closeMenu();
     await postNui('closeMenu');
 });
 
 saveBtn.addEventListener('click', async () => {
-    currentSettings = { ...workingSettings };
+    currentSettings = normalizeSettings(workingSettings);
     closeMenu();
     await postNui('saveSettings', currentSettings);
 });
@@ -218,8 +208,8 @@ window.addEventListener('message', (event) => {
     const data = event.data;
 
     if (data.action === 'setCrosshair') {
-        currentSettings = { ...data.settings };
-        workingSettings = { ...data.settings };
+        currentSettings = normalizeSettings(data.settings || {});
+        workingSettings = { ...currentSettings };
         applyCrosshair(currentSettings);
         syncInputs();
     }
@@ -229,10 +219,9 @@ window.addEventListener('message', (event) => {
     }
 
     if (data.action === 'openMenu') {
-        currentSettings = { ...data.settings };
-        workingSettings = { ...data.settings };
+        currentSettings = normalizeSettings(data.settings || {});
+        workingSettings = { ...currentSettings };
 
-        buildStyleGrid(data.styles || []);
         applyCrosshair(workingSettings);
         syncInputs();
 
@@ -243,6 +232,7 @@ window.addEventListener('message', (event) => {
 
 document.addEventListener('keyup', async (event) => {
     if (event.key === 'Escape' && menu.classList.contains('show')) {
+        workingSettings = { ...currentSettings };
         applyCrosshair(currentSettings);
         closeMenu();
         await postNui('closeMenu');
